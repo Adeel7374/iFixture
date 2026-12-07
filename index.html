@@ -147,7 +147,18 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 </div></div></section>
 
 <section id="reviews"><div class="wrap"><h2 class="reveal">Loved by <span class="grad">Londoners</span></h2><p class="sub reveal">Real reviews from our London customers.</p></div>
-<div class="mq"><div class="track" id="track"></div></div></section>
+<div class="mq"><div class="track" id="track"></div></div>
+<p class="sub reveal" style="text-align:center;margin:26px auto 0">All reviews shown are from verified customers. Had a repair with us? Leave yours below.</p></section>
+
+<section id="leave-review"><div class="wrap reveal">
+<h2>Leave a <span class="grad">review</span></h2><p class="sub">Tell Londoners how your repair went. Your review is sent to us on WhatsApp for a quick check, then we publish it here.</p>
+<form class="box" id="rform" novalidate>
+<div class="row"><div><label for="rn">Your name</label><input id="rn" autocomplete="name" placeholder="e.g. Sarah K."></div><div><label for="ra">Area</label><input id="ra" placeholder="e.g. Shoreditch"></div></div>
+<div class="row"><div><label for="rr">Your rating</label><select id="rr"><option value="5">★★★★★ (5/5)</option><option value="4">★★★★ (4/5)</option><option value="3">★★★ (3/5)</option><option value="2">★★ (2/5)</option><option value="1">★ (1/5)</option></select></div><div><label for="rs">Repair you had</label><input id="rs" placeholder="e.g. Screen replacement"></div></div>
+<label for="rt">Your review</label><textarea id="rt" rows="3" placeholder="e.g. Screen swapped while I had a coffee. Brilliant."></textarea>
+<p style="margin:16px 0 0"><button class="btn" type="submit">Send review on WhatsApp</button></p>
+<div class="ok" id="rok" role="status"></div>
+</form></div></section>
 
 
 <section id="faq"><div class="wrap">
@@ -212,6 +223,13 @@ var ref="FP-"+Math.random().toString(36).slice(2,7).toUpperCase();
 var msg="Hi FixPoint London, I would like to book a repair.%0A%0ABooking ref: "+ref+"%0AName: "+encodeURIComponent($("n").value.trim())+"%0APhone: "+encodeURIComponent($("p").value.trim())+"%0AEmail: "+encodeURIComponent($("e").value.trim())+"%0APostcode: "+encodeURIComponent($("pc").value.trim())+"%0ARepair: "+encodeURIComponent($("d").value.trim())+"%0APreferred date: "+encodeURIComponent(($("dt")&&$("dt").value)||"Any")+"%0APreferred time: "+encodeURIComponent(($("tm")&&$("tm").value)||"Any");
 var wa="https://wa.me/447728736757?text="+msg;
 ok.innerHTML="Thanks "+$("n").value.trim()+"! Booking ref: "+ref+". Opening WhatsApp to send your request…<br><br><a class='btn' href='"+wa+"' target='_blank' rel='noopener'>Send on WhatsApp</a>";
+window.open(wa,"_blank")});
+$("rform").addEventListener("submit",function(e){e.preventDefault();var ok=$("rok");ok.style.display="block";
+if(!$("rn").value.trim()||!$("rt").value.trim()){ok.textContent="Please add your name and your review.";return}
+var stars="★★★★★".slice(0,+$("rr").value)+"☆☆☆☆".slice(0,5-+$("rr").value);
+var msg="Hi FixPoint London, here is my review.%0A%0AName: "+encodeURIComponent($("rn").value.trim())+"%0AArea: "+encodeURIComponent($("ra").value.trim()||"London")+"%0ARating: "+$("rr").value+"/5 "+encodeURIComponent(stars)+"%0ARepair: "+encodeURIComponent($("rs").value.trim()||"—")+"%0AReview: "+encodeURIComponent($("rt").value.trim());
+var wa="https://wa.me/447728736757?text="+msg;
+ok.innerHTML="Thanks "+$("rn").value.trim()+"! Your review is ready to send on WhatsApp — we publish it here after a quick check.<br><br><a class='btn' href='"+wa+"' target='_blank' rel='noopener'>Send review on WhatsApp</a>";
 window.open(wa,"_blank")});
 obs();
 </script>
