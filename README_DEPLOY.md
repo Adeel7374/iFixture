@@ -4,7 +4,7 @@ Completed site is in this folder: `index.html` (+ `vercel.json`, `robots.txt`, `
 Static site — no build step needed.
 
 ## What was completed vs the demo
-- SEO: title, meta description, Open Graph, canonical (replace YOUR-DOMAIN-HERE), JSON-LD LocalBusiness
+- SEO: title, meta description, Open Graph, canonical (replace ifixture.co.uk), JSON-LD LocalBusiness
 - New sections: FAQ (6 Q&As), Contact, Areas covered (Greater London)
 - More phones in AI diagnosis: iPhone 16 / 16 Pro Max, S25, Pixel 9, Other
 - Booking form: added preferred date + time, booking ref e.g. FP-XXXXX on success
@@ -12,7 +12,7 @@ Static site — no build step needed.
 - Security headers in vercel.json
 
 ## Still needed from owner (TODO — do NOT invent)
-1. **Exact domain name** — replace `YOUR-DOMAIN-HERE` in `index.html`, `robots.txt`, `sitemap.xml`
+1. **Exact domain name** — replace `ifixture.co.uk` in `index.html`, `robots.txt`, `sitemap.xml`
 2. **Shop address, phone/WhatsApp, email** — fill the 3 Contact cards in `index.html` (search `[ADD`)
 3. **Booking emails:** form currently shows a booking ref in-browser only. To receive bookings by email, connect Formspree (free) or a Vercel serverless email function and point the form at it. No bookings are sent anywhere right now.
 
