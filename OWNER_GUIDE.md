@@ -1,4 +1,4 @@
-# Owner guide — update prices & services yourself (FixPoint London)
+# Owner guide — update prices & services yourself (FixPoint Bath)
 
 No coding needed. Prices and services on the website come from a Google Sheet you control.
 

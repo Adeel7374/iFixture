@@ -1,11 +1,11 @@
-# FixPoint London — Vercel Deploy Guide
+# FixPoint Bath — Vercel Deploy Guide
 
 Completed site is in this folder: `index.html` (+ `vercel.json`, `robots.txt`, `sitemap.xml`, `favicon.svg`).
 Static site — no build step needed.
 
 ## What was completed vs the demo
 - SEO: title, meta description, Open Graph, canonical (replace ifixture.co.uk), JSON-LD LocalBusiness
-- New sections: FAQ (6 Q&As), Contact, Areas covered (Greater London)
+- New sections: FAQ (6 Q&As), Contact, Areas covered (Bath and nearby areas)
 - More phones in AI diagnosis: iPhone 16 / 16 Pro Max, S25, Pixel 9, Other
 - Booking form: added preferred date + time, booking ref e.g. FP-XXXXX on success
 - Removed all "Demo only / demo website" wording
@@ -19,7 +19,7 @@ Static site — no build step needed.
 ## Deploy on Vercel (once Vercel account is given)
 1. Vercel Dashboard → Add New → Project → Import this folder / Git repo
 2. Framework Preset: **Other** / Static. No build command, Output Directory: `.` (root)
-3. Deploy → you get `fixpoint-london.vercel.app` — test it first
+3. Deploy → you get `ifixture.vercel.app` — test it first
 4. Domains → Add Domain → enter the GoDaddy domain
 5. Vercel will show DNS records to add in GoDaddy
 
