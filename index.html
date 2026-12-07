@@ -203,7 +203,7 @@ function count(el){var t=+el.dataset.n,s=el.dataset.s,f=t===49,st=performance.no
 (function k(n){var p=Math.min((n-st)/1400,1),v=Math.round(t*(1-Math.pow(1-p,3)));el.textContent=(f?(v/10).toFixed(1):v.toLocaleString("en-GB"))+(f?"":s)+(f&&p===1?s:"");if(p<1)requestAnimationFrame(k)})(st)}
 function obs(){document.querySelectorAll(".reveal").forEach(function(e){io.observe(e)})}
 /* OWNER PRICES — see OWNER_GUIDE.md. Paste a published Google Sheet CSV link below and the site loads prices/services from the sheet (updates show on the next page load, no deploy needed). Leave empty to use the built-in list. */
-var SHEET_CSV_URL="";
+var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/1R_DOlBEdxZpt56EhukBRgLlGJ9non3_B7qtWF-R8tyY/export?format=csv&gid=0";
 var S=[["📱","Screen replacement","Cracked or dead display, touch issues.",99],["🔋","Battery replacement","Drains fast or shuts down.",59],["🔌","Charging port","Loose or not charging.",65],["💧","Water damage","Clean, test and recover data.",79],["📷","Camera repair","Blurry, cracked or black camera.",69],["🔊","Speaker and mic","No sound on calls.",55]];
 function renderServices(){$("cards").innerHTML=S.map(function(s){return '<div class="card reveal in"><div class="ic">'+s[0]+"</div><h3>"+s[1]+"</h3><p>"+s[2]+"</p><b>From £"+s[3]+"</b></div>"}).join("");
 document.querySelectorAll(".card").forEach(function(c){c.addEventListener("mousemove",function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="perspective(700px) rotateY("+x*10+"deg) rotateX("+-y*10+"deg) translateY(-4px)"});c.addEventListener("mouseleave",function(){c.style.transform=""})});}
