@@ -165,7 +165,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 <h2 class="reveal">Visit or <span class="grad">contact us</span></h2><p class="sub reveal">Mon–Sat 10:00–18:00, Greater London.</p>
 <div class="cards">
 <div class="card reveal"><h3>📍 Address</h3><p>[ADD SHOP ADDRESS HERE — user to confirm]</p></div>
-<div class="card reveal"><h3>📞 Phone / WhatsApp</h3><p>[ADD PHONE NUMBER HERE — user to confirm]</p></div>
+<div class="card reveal"><h3>📞 Phone / WhatsApp</h3><p><a href="tel:+447728736757">07728 736757</a><br><a href="https://wa.me/447728736757" target="_blank" rel="noopener">Chat on WhatsApp →</a></p></div>
 <div class="card reveal"><h3>✉️ Email</h3><p>[ADD EMAIL HERE — user to confirm]</p></div>
 </div></div></section>
 
@@ -180,7 +180,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 <div class="ok" id="ok" role="status"></div>
 </form><p style="color:var(--muted);font-size:14px;margin-top:14px">Note: booking requests are currently saved in the browser only. Connect an email / Formspree endpoint in README_DEPLOY.md to receive them by email.</p></div></section>
 </main>
-<footer><div class="wrap">FixPoint London · Mon–Sat 10:00–18:00 · London, UK · Phone / email / address — to be added after you confirm business details.</div></footer>
+<footer><div class="wrap">FixPoint London · Mon–Sat 10:00–18:00 · London, UK · Phone / WhatsApp: <a href="tel:+447728736757">07728 736757</a> · Email / address — to be added after you confirm business details.</div></footer>
 
 <script>
 var $=function(i){return document.getElementById(i)};
@@ -208,8 +208,13 @@ setTimeout(function(){$("bf").style.width=conf+"%"},50);
 $("use").onclick=function(){$("d").value=d+" – "+s[1]+" (about £"+price+")";$("book").scrollIntoView()}},1500)};
 $("form").addEventListener("submit",function(e){e.preventDefault();var ok=$("ok");ok.style.display="block";
 if(!$("n").value.trim()||!$("p").value.trim()||!$("e").value.trim()){ok.textContent="Please add your name, phone and email.";return}
-var ref="FP-"+Math.random().toString(36).slice(2,7).toUpperCase();ok.textContent="Thanks "+$("n").value.trim()+"! Your request is received. Booking ref: "+ref+". We will confirm your slot by phone or email."});
+var ref="FP-"+Math.random().toString(36).slice(2,7).toUpperCase();
+var msg="Hi FixPoint London, I would like to book a repair.%0A%0ABooking ref: "+ref+"%0AName: "+encodeURIComponent($("n").value.trim())+"%0APhone: "+encodeURIComponent($("p").value.trim())+"%0AEmail: "+encodeURIComponent($("e").value.trim())+"%0APostcode: "+encodeURIComponent($("pc").value.trim())+"%0ARepair: "+encodeURIComponent($("d").value.trim())+"%0APreferred date: "+encodeURIComponent(($("dt")&&$("dt").value)||"Any")+"%0APreferred time: "+encodeURIComponent(($("tm")&&$("tm").value)||"Any");
+var wa="https://wa.me/447728736757?text="+msg;
+ok.innerHTML="Thanks "+$("n").value.trim()+"! Booking ref: "+ref+". Opening WhatsApp to send your request…<br><br><a class='btn' href='"+wa+"' target='_blank' rel='noopener'>Send on WhatsApp</a>";
+window.open(wa,"_blank")});
 obs();
 </script>
+<a href="https://wa.me/447728736757?text=Hi%20FixPoint%20London%2C%20I%20need%20a%20phone%20repair." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" style="position:fixed;right:18px;bottom:18px;z-index:30;width:56px;height:56px;border-radius:50%;background:#25D366;display:grid;place-items:center;font-size:28px;box-shadow:0 10px 30px -8px #25D366;text-decoration:none">💬</a>
 </body>
 </html>
