@@ -26,6 +26,9 @@ a{color:inherit;text-decoration:none}
 .grad{background:linear-gradient(110deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{display:inline-block;border:0;cursor:pointer;color:#fff;font:600 16px Inter,sans-serif;padding:14px 26px;border-radius:999px;background:linear-gradient(110deg,var(--a),var(--b));box-shadow:0 8px 30px -8px var(--a);transition:transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px -8px var(--b)}
+.btn.pulse{animation:bookPulse 1.8s ease-in-out infinite}
+@keyframes bookPulse{0%,100%{transform:scale(1);box-shadow:0 8px 30px -8px var(--a),0 0 0 0 rgba(124,92,255,.45)}50%{transform:scale(1.07);box-shadow:0 8px 30px -6px var(--b),0 0 0 12px rgba(124,92,255,0)}}
+@media (prefers-reduced-motion:reduce){.btn.pulse{animation:none}}
 .btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--ink)}
 :focus-visible{outline:3px solid var(--c);outline-offset:3px}
 nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 70%,transparent);border-bottom:1px solid var(--line)}
@@ -97,7 +100,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 <body>
 <nav><div class="wrap"><a class="logo" href="#top">Fix<span class="grad">Point</span></a>
 <div class="links"><a href="#ai">AI diagnosis</a><a href="#services">Services</a><a href="#how">Process</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
-<a class="btn" href="#book">Book now</a></div></nav>
+<a class="btn pulse" href="#book">Book now</a></div></nav>
 
 <main id="top">
 <div class="hero"><div class="orb o1"></div><div class="orb o2"></div>
