@@ -168,6 +168,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 <div class="row"><div><label for="rn">Your name</label><input id="rn" autocomplete="name" placeholder="e.g. Sarah K."></div><div><label for="ra">Area</label><input id="ra" placeholder="e.g. Bear Flat"></div></div>
 <div class="row"><div><label for="rr">Your rating</label><select id="rr"><option value="5">★★★★★ (5/5)</option><option value="4">★★★★ (4/5)</option><option value="3">★★★ (3/5)</option><option value="2">★★ (2/5)</option><option value="1">★ (1/5)</option></select></div><div><label for="rs">Repair you had</label><input id="rs" placeholder="e.g. Screen replacement"></div></div>
 <label for="rt">Your review</label><textarea id="rt" rows="3" placeholder="e.g. Screen swapped while I had a coffee. Brilliant."></textarea>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted);margin:14px 0 0"><input type="checkbox" id="wc" checked style="width:auto;margin-top:2px">Send my booking confirmation on WhatsApp</label>
 <p style="margin:16px 0 0"><button class="btn" type="submit">Publish my review</button></p>
 <div class="ok" id="rok" role="status"></div>
 </form><div class="box thanks" id="rthanks" style="display:none"><div class="tick">✓</div><h3>Thanks for your Review!</h3><p>Your review is now showing in our testimonials above.</p></div></div></section>
@@ -239,14 +240,22 @@ var price=Math.round(s[3]*ADJ[br]/1)+(br==="Apple"?20:0),conf=([88,92,95,90,86][
 o.innerHTML='<div class="msg">'+(txt?"“"+txt.replace(/</g,"&lt;")+"” on a ":"")+d+"</div><div class='msg'><span class='dots'><span></span><span></span><span></span></span> Analysing…</div>";
 setTimeout(function(){o.innerHTML='<div class="msg"><b>Likely issue:</b> '+s[1]+'<div class="bar"><i id="bf"></i></div><small>AI confidence '+conf+'%</small></div><div class="msg"><b>Estimated price:</b> £'+price+' · <b>Time:</b> about '+(sel===3?"2 hours":"30–60 min")+'</div><div class="msg"><button class="btn" id="use">Book this repair</button></div>';
 setTimeout(function(){$("bf").style.width=conf+"%"},50);
-$("use").onclick=function(){$("d").value=d+" – "+s[1]+" (about £"+price+")";$("book").scrollIntoView()}},1500)};
+$("use").onclick=function(){_bk={brand:br,model:d,repair:s[1],price:price};$("d").value=d+" – "+s[1]+" (about £"+price+")";$("book").scrollIntoView()}},1500)};
+var BOOKING_API="https://ynzkswngdvmogggtflfj.supabase.co/functions/v1/create-booking";
+var SB_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inluemtzd25nZHZtb2dnZ3RmbGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Nzk3NDIsImV4cCI6MjExMjI1NTc0Mn0.mq3Ze93AJ1WCvAXPJkrfBtDdFRl9zjyzTWkdd0e81MI";
+var _bk=null;
 $("form").addEventListener("submit",function(e){e.preventDefault();var ok=$("ok");ok.style.display="block";
 if(!$("n").value.trim()||!$("p").value.trim()||!$("e").value.trim()){ok.textContent="Please add your name, phone and email.";return}
-var ref="IF-"+Math.random().toString(36).slice(2,7).toUpperCase();
-var msg="Hi iFixture, I would like to book a repair.%0A%0ABooking ref: "+ref+"%0AName: "+encodeURIComponent($("n").value.trim())+"%0APhone: "+encodeURIComponent($("p").value.trim())+"%0AEmail: "+encodeURIComponent($("e").value.trim())+"%0APostcode: "+encodeURIComponent($("pc").value.trim())+"%0ARepair: "+encodeURIComponent($("d").value.trim())+"%0APreferred date: "+encodeURIComponent(($("dt")&&$("dt").value)||"Any")+"%0APreferred time: "+encodeURIComponent(($("tm")&&$("tm").value)||"Any");
+var payload={customer_name:$("n").value.trim(),phone:$("p").value.trim(),email:$("e").value.trim(),postcode:$("pc").value.trim(),device_brand:_bk?_bk.brand:"",device_model:_bk?_bk.model:"",repair_type:_bk?_bk.repair:$("d").value.trim(),estimated_price:_bk?_bk.price:null,preferred_date:($("dt")&&$("dt").value)||null,preferred_time:($("tm")&&$("tm").value)||"",whatsapp_consent:$("wc")?$("wc").checked:false};
+var done=false;
+function finish(ref){if(done)return;done=true;
+var msg="Hi iFixture, I would like to book a repair.%0A%0ABooking ref: "+ref+"%0AName: "+encodeURIComponent(payload.customer_name)+"%0APhone: "+encodeURIComponent(payload.phone)+"%0AEmail: "+encodeURIComponent(payload.email)+"%0APostcode: "+encodeURIComponent(payload.postcode)+"%0ARepair: "+encodeURIComponent($("d").value.trim())+"%0APreferred date: "+encodeURIComponent(payload.preferred_date||"Any")+"%0APreferred time: "+encodeURIComponent(payload.preferred_time||"Any");
 var wa="https://wa.me/447728736757?text="+msg;
-ok.innerHTML="Thanks "+$("n").value.trim()+"! Booking ref: "+ref+". Opening WhatsApp to send your request…<br><br><a class='btn' href='"+wa+"' target='_blank' rel='noopener'>Send on WhatsApp</a>";
-window.open(wa,"_blank");$("form").reset()});
+ok.innerHTML="Thanks "+payload.customer_name+"! Booking ref: "+ref+". Opening WhatsApp to send your request…<br><br><a class='btn' href='"+wa+"' target='_blank' rel='noopener'>Send on WhatsApp</a>";
+window.open(wa,"_blank");$("form").reset();_bk=null}
+function localRef(){return "IF-"+Math.random().toString(36).slice(2,7).toUpperCase()}
+var to=setTimeout(function(){finish(localRef())},6000);
+fetch(BOOKING_API,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_ANON,"Authorization":"Bearer "+SB_ANON},body:JSON.stringify(payload)}).then(function(r){return r.json()}).then(function(j){clearTimeout(to);finish(j&&j.ok&&j.booking_ref?j.booking_ref:localRef())}).catch(function(){clearTimeout(to);finish(localRef())})});
 $("rform").addEventListener("submit",function(e){e.preventDefault();var ok=$("rok");ok.style.display="block";
 if(!$("rn").value.trim()||!$("rt").value.trim()){ok.textContent="Please add your name and your review.";return}
 var data={name:$("rn").value.trim(),area:$("ra").value.trim()||"Bath",rating:$("rr").value,repair:$("rs").value.trim(),review:$("rt").value.trim()};
