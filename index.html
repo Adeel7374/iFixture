@@ -216,21 +216,21 @@ function count(el){var t=+el.dataset.n,s=el.dataset.s,f=t===49,st=performance.no
 function obs(){document.querySelectorAll(".reveal").forEach(function(e){io.observe(e)})}
 /* OWNER PRICES — see OWNER_GUIDE.md. Paste a published Google Sheet CSV link below and the site loads prices/services from the sheet (updates show on the next page load, no deploy needed). Leave empty to use the built-in list. */
 var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/1R_DOlBEdxZpt56EhukBRgLlGJ9non3_B7qtWF-R8tyY/export?format=csv&gid=0";
-var S=[["📱","Screen replacement","Cracked or dead display, touch issues.",99],["🔋","Battery replacement","Drains fast or shuts down.",59],["🔌","Charging port","Loose or not charging.",65],["💧","Water damage","Clean, test and recover data.",79],["📷","Camera repair","Blurry, cracked or black camera.",69],["🔊","Speaker and mic","No sound on calls.",55]];
+var S=[["📱","Screen replacement","Cracked or dead display, touch issues.",99],["🔋","Battery replacement","Drains fast or shuts down.",59],["🔌","Charging port","Loose or not charging.",65],["💧","Water damage","Clean, test and recover data.",79],["📷","Camera repair","Blurry, cracked or black camera.",69],["🔊","Speaker and mic","No sound on calls.",55],["🪞","Back glass replacement","Cracked or shattered back glass.",85]];
 function renderServices(){$("cards").innerHTML=S.map(function(s){return '<div class="card reveal in"><div class="ic">'+s[0]+"</div><h3>"+s[1]+"</h3><p>"+s[2]+"</p><b>From £"+s[3]+"</b></div>"}).join("");
 document.querySelectorAll(".card").forEach(function(c){c.addEventListener("mousemove",function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="perspective(700px) rotateY("+x*10+"deg) rotateX("+-y*10+"deg) translateY(-4px)"});c.addEventListener("mouseleave",function(){c.style.transform=""})});}
 function loadServices(){if(!SHEET_CSV_URL){renderServices();return}
 fetch(SHEET_CSV_URL).then(function(r){return r.text()}).then(function(csv){var rows=csv.trim().split(/\r?\n/).slice(1).map(function(l){return l.split(",")}).filter(function(c){return c.length>=4&&c[1]&&!isNaN(+c[3])}).map(function(c){return [c[0].trim(),c[1].trim(),c[2].trim(),+c[3]]});if(rows.length){S=rows;renderServices()}}).catch(function(){renderServices()})}
 loadServices();
-var REVIEWS_CSV_URL="";
-var REVIEW_API_URL="";
+var REVIEWS_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vTJ2JdqXUbhZ9uCLb5ZfkVrpue74SZ0mHrPnMTUC1_wl_849AmeyyalxprzjgpY0s6wRVmKofca-WOC/pub?gid=0&single=true&output=csv";
+var REVIEW_API_URL="https://script.google.com/macros/s/AKfycbyaizIKNZX2eKs33ygmieyfaDO9FTLVDHjvGUMdMJYfHhBM7DZRAyYNgD_z_56c1Uaz/exec";
 var R=[];
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function parseCSV(txt){var rows=[],row=[],cur="",q=false;for(var i=0;i<txt.length;i++){var ch=txt[i];if(q){if(ch=='"'){if(txt[i+1]=='"'){cur+='"';i++}else{q=false}}else{cur+=ch}}else if(ch=='"'){q=true}else if(ch==','){row.push(cur);cur=""}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&txt[i+1]=='\n')i++;row.push(cur);cur="";rows.push(row);row=[]}else{cur+=ch}}if(cur!==""||row.length){row.push(cur);rows.push(row)}return rows}
 function renderReviews(){var tr=$("track");if(!R.length){tr.classList.add("still");tr.innerHTML='<div class="rev norev"><div class="stars">☆☆☆☆☆</div><b>No Review Yet</b><small>Be the first to share your repair experience.</small></div>';return}tr.classList.remove("still");var rh=R.concat(R).map(function(r){var st="★★★★★".slice(0,+r[3]||5)+"☆☆☆☆".slice(0,5-(+r[3]||5));return '<div class="rev"><em>'+st+'</em>“'+esc(r[2])+'”<br><small>'+esc(r[0])+', '+esc(r[1])+'</small></div>'}).join("");tr.innerHTML=rh}
 function loadReviews(){if(!REVIEWS_CSV_URL){renderReviews();return}fetch(REVIEWS_CSV_URL).then(function(r){return r.text()}).then(function(csv){var rows=parseCSV(csv).slice(1).filter(function(c){return c[4]&&c[4].trim()});if(rows.length){R=rows.map(function(c){return [c[0],c[1],c[4],+c[2]||5]});renderReviews()}}).catch(function(){renderReviews()})}
 loadReviews();
-var P=[["Cracked screen",0],["Battery drains fast",1],["Won’t charge",2],["Water damage",3],["Camera issue",4]],sel=0;
+var P=[["Cracked screen",0],["Battery drains fast",1],["Won’t charge",2],["Water damage",3],["Camera issue",4],["Back glass",6]],sel=0;
 $("chips").innerHTML=P.map(function(p,i){return '<button type="button" class="chip'+(i?"":" on")+'" data-i="'+i+'">'+p[0]+"</button>"}).join("");
 $("chips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;sel=+b.dataset.i;document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on")});b.classList.add("on")};
 var ADJ={Apple:1.15,Samsung:1.05,Google:1};
@@ -242,7 +242,7 @@ setTimeout(function(){$("bf").style.width=conf+"%"},50);
 $("use").onclick=function(){$("d").value=d+" – "+s[1]+" (about £"+price+")";$("book").scrollIntoView()}},1500)};
 $("form").addEventListener("submit",function(e){e.preventDefault();var ok=$("ok");ok.style.display="block";
 if(!$("n").value.trim()||!$("p").value.trim()||!$("e").value.trim()){ok.textContent="Please add your name, phone and email.";return}
-var ref="FP-"+Math.random().toString(36).slice(2,7).toUpperCase();
+var ref="IF-"+Math.random().toString(36).slice(2,7).toUpperCase();
 var msg="Hi iFixture, I would like to book a repair.%0A%0ABooking ref: "+ref+"%0AName: "+encodeURIComponent($("n").value.trim())+"%0APhone: "+encodeURIComponent($("p").value.trim())+"%0AEmail: "+encodeURIComponent($("e").value.trim())+"%0APostcode: "+encodeURIComponent($("pc").value.trim())+"%0ARepair: "+encodeURIComponent($("d").value.trim())+"%0APreferred date: "+encodeURIComponent(($("dt")&&$("dt").value)||"Any")+"%0APreferred time: "+encodeURIComponent(($("tm")&&$("tm").value)||"Any");
 var wa="https://wa.me/447728736757?text="+msg;
 ok.innerHTML="Thanks "+$("n").value.trim()+"! Booking ref: "+ref+". Opening WhatsApp to send your request…<br><br><a class='btn' href='"+wa+"' target='_blank' rel='noopener'>Send on WhatsApp</a>";
