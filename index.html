@@ -235,14 +235,14 @@ var ref="FP-"+Math.random().toString(36).slice(2,7).toUpperCase();
 var msg="Hi FixPoint Bath, I would like to book a repair.%0A%0ABooking ref: "+ref+"%0AName: "+encodeURIComponent($("n").value.trim())+"%0APhone: "+encodeURIComponent($("p").value.trim())+"%0AEmail: "+encodeURIComponent($("e").value.trim())+"%0APostcode: "+encodeURIComponent($("pc").value.trim())+"%0ARepair: "+encodeURIComponent($("d").value.trim())+"%0APreferred date: "+encodeURIComponent(($("dt")&&$("dt").value)||"Any")+"%0APreferred time: "+encodeURIComponent(($("tm")&&$("tm").value)||"Any");
 var wa="https://wa.me/447728736757?text="+msg;
 ok.innerHTML="Thanks "+$("n").value.trim()+"! Booking ref: "+ref+". Opening WhatsApp to send your request…<br><br><a class='btn' href='"+wa+"' target='_blank' rel='noopener'>Send on WhatsApp</a>";
-window.open(wa,"_blank")});
+window.open(wa,"_blank");$("form").reset()});
 $("rform").addEventListener("submit",function(e){e.preventDefault();var ok=$("rok");ok.style.display="block";
 if(!$("rn").value.trim()||!$("rt").value.trim()){ok.textContent="Please add your name and your review.";return}
 var stars="★★★★★".slice(0,+$("rr").value)+"☆☆☆☆".slice(0,5-+$("rr").value);
 var msg="Hi FixPoint Bath, here is my review.%0A%0AName: "+encodeURIComponent($("rn").value.trim())+"%0AArea: "+encodeURIComponent($("ra").value.trim()||"Bath")+"%0ARating: "+$("rr").value+"/5 "+encodeURIComponent(stars)+"%0ARepair: "+encodeURIComponent($("rs").value.trim()||"—")+"%0AReview: "+encodeURIComponent($("rt").value.trim());
 var wa="https://wa.me/447728736757?text="+msg;
 ok.innerHTML="Thanks "+$("rn").value.trim()+"! Your review is ready to send on WhatsApp — we publish it here after a quick check.<br><br><a class='btn' href='"+wa+"' target='_blank' rel='noopener'>Send review on WhatsApp</a>";
-window.open(wa,"_blank")});
+window.open(wa,"_blank");$("rform").reset()});
 obs();
 </script>
 <a href="https://wa.me/447728736757?text=Hi%20FixPoint%20Bath%2C%20I%20need%20a%20phone%20repair." target="_blank" rel="noopener" aria-label="Chat on WhatsApp" style="position:fixed;right:18px;bottom:18px;z-index:30;width:56px;height:56px;border-radius:50%;background:#25D366;display:grid;place-items:center;font-size:28px;box-shadow:0 10px 30px -8px #25D366;text-decoration:none">💬</a>
