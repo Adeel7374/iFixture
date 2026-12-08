@@ -1,4 +1,4 @@
-# Owner guide — update prices & services yourself (iFixture Bath)
+# Owner guide — update prices & services yourself (iFixture)
 
 No coding needed. Prices and services on the website come from a Google Sheet you control.
 
