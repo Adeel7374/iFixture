@@ -1,4 +1,4 @@
-# FixPoint Bath — Vercel Deploy Guide
+# iFixture Bath — Vercel Deploy Guide
 
 Completed site is in this folder: `index.html` (+ `vercel.json`, `robots.txt`, `sitemap.xml`, `favicon.svg`).
 Static site — no build step needed.

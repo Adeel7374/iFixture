@@ -1,6 +1,6 @@
-# FixPoint Bath — AI-Powered Phone Repair
+# iFixture Bath — AI-Powered Phone Repair
 
-Static website for FixPoint Bath. Same-day phone repair in Bath — AI diagnosis, fixed prices, 12-month warranty.
+Static website for iFixture Bath. Same-day phone repair in Bath — AI diagnosis, fixed prices, 12-month warranty.
 
 - Live site: Vercel (to be connected) + GoDaddy domain (to be connected)
 - Stack: plain HTML/CSS/JS, no build step
