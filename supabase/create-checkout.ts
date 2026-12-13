@@ -1,0 +1,82 @@
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const { booking_ref, origin } = await req.json();
+    if (!booking_ref) return json({ ok: false, error: "missing_ref" }, 400);
+
+    let base = "https://www.ifixture.co.uk";
+    try {
+      const u = new URL(origin);
+      if (u.hostname === "www.ifixture.co.uk" || u.hostname === "ifixture.co.uk" || u.hostname.endsWith(".vercel.app")) {
+        base = u.origin;
+      }
+    } catch { /* keep default */ }
+
+    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY") || "";
+    const isProd = base.includes("ifixture.co.uk");
+    if (isProd && !stripeKey.startsWith("sk_live_")) {
+      // Never send real customers to a test-mode checkout.
+      return json({ ok: false, error: "test_mode" });
+    }
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const { data: booking, error } = await supabase
+      .from("bookings").select("*").eq("booking_ref", booking_ref).single();
+    if (error || !booking) return json({ ok: false, error: "not_found" }, 404);
+
+    const price = Number(booking.estimated_price);
+    if (!price || price <= 0) return json({ ok: false, error: "no_price" });
+
+    const deposit = Math.round(price * 0.35 * 100) / 100;
+    const pence = Math.round(deposit * 100);
+    const label = [booking.repair_type, booking.device_model].filter(Boolean).join(" - ");
+
+    const form = new URLSearchParams();
+    form.set("mode", "payment");
+    form.set("success_url", base + "/?paid=1&ref=" + booking_ref + "&session_id={CHECKOUT_SESSION_ID}#book");
+    form.set("cancel_url", base + "/?cancelled=1&ref=" + booking_ref + "#book");
+    form.set("line_items[0][quantity]", "1");
+    form.set("line_items[0][price_data][currency]", "gbp");
+    form.set("line_items[0][price_data][unit_amount]", String(pence));
+    form.set("line_items[0][price_data][product_data][name]", "iFixture repair deposit (35%)" + (label ? " - " + label : ""));
+    form.set("line_items[0][price_data][product_data][description]", "Booking ref " + booking_ref + ". Remaining 65% payable in store after repair.");
+    form.set("metadata[booking_ref]", booking_ref);
+    if (booking.email) form.set("customer_email", booking.email);
+
+    const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + stripeKey,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: form.toString(),
+    });
+    const session = await res.json();
+    if (!res.ok) return json({ ok: false, error: "stripe_error", detail: (session && session.error && session.error.message) || res.status }, 502);
+
+    await supabase.from("bookings")
+      .update({ deposit_amount: deposit, stripe_session_id: session.id })
+      .eq("booking_ref", booking_ref);
+
+    return json({ ok: true, url: session.url, deposit_amount: deposit });
+  } catch (e) {
+    return json({ ok: false, error: String(e) }, 500);
+  }
+});
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
