@@ -57,8 +57,8 @@ Deno.serve(async (req) => {
       "line_items[0][price_data][product_data][description]",
       "Booking ref " + booking_ref + ". " +
         (hasPrice
-          ? "Remaining balance of £" + (price - deposit).toFixed(2) + " payable in store after repair."
-          : "This deposit is deducted from your final repair bill in store."),
+          ? "Remaining balance of £" + (price - deposit).toFixed(2) + " payable at your doorstep after repair."
+          : "This deposit is deducted from your final repair bill at your doorstep."),
     );
     form.set("metadata[booking_ref]", booking_ref);
     form.set("payment_intent_data[metadata][booking_ref]", booking_ref);
