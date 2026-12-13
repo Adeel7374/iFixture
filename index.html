@@ -200,7 +200,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 <label for="d">Phone and repair</label><input id="d" placeholder="Filled in by the AI diagnosis">
 <div class="row"><div><label for="dt">Preferred date</label><input id="dt" type="date"></div><div><label for="tm">Preferred time</label><select id="tm"><option>Morning (10:00–12:00)</option><option>Afternoon (12:00–15:00)</option><option>Late afternoon (15:00–18:00)</option></select></div></div>
 <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted);margin:14px 0 0"><input type="checkbox" id="wc" checked style="width:auto;margin-top:2px">Send my booking confirmation on WhatsApp</label>
-<p style="margin:14px 0 0;font-size:14px;color:var(--muted)">A 35% deposit is taken online to confirm your booking. The remaining 65% is paid in store after your repair.</p>
+<p style="margin:14px 0 0;font-size:14px;color:var(--muted)">A deposit is taken online to confirm your booking — 35% of the estimated price, or £20 if there is no estimate. The remaining balance is paid in store after your repair. Your booking is confirmed once the deposit is paid.</p>
 <p style="margin:16px 0 0"><button class="btn" type="submit">Send repair request</button></p>
 <div class="ok" id="ok" role="status"></div>
 </form><p style="color:var(--muted);font-size:14px;margin-top:14px">Note: booking requests go straight to our WhatsApp (07728 736757) — send the prefilled message there and we will confirm your slot.</p></div></section>
@@ -253,22 +253,22 @@ if(!$("n").value.trim()||!$("p").value.trim()||!$("e").value.trim()){ok.textCont
 var payload={customer_name:$("n").value.trim(),phone:$("p").value.trim(),email:$("e").value.trim(),postcode:$("pc").value.trim(),device_brand:_bk?_bk.brand:"",device_model:_bk?_bk.model:"",repair_type:_bk?_bk.repair:$("d").value.trim(),estimated_price:_bk?_bk.price:null,preferred_date:($("dt")&&$("dt").value)||null,preferred_time:($("tm")&&$("tm").value)||"",whatsapp_consent:$("wc")?$("wc").checked:false};
 var done=false;
 function waMsg(ref,extra){return "Hi iFixture, I would like to book a repair.%0A%0ABooking ref: "+ref+(extra||"")+"%0AName: "+encodeURIComponent(payload.customer_name)+"%0APhone: "+encodeURIComponent(payload.phone)+"%0AEmail: "+encodeURIComponent(payload.email)+"%0APostcode: "+encodeURIComponent(payload.postcode)+"%0ARepair: "+encodeURIComponent($("d").value.trim())+"%0APreferred date: "+encodeURIComponent(payload.preferred_date||"Any")+"%0APreferred time: "+encodeURIComponent(payload.preferred_time||"Any")}
-function finish(ref){if(done)return;done=true;
-var wa="https://wa.me/447728736757?text="+waMsg(ref);
-ok.innerHTML="Thanks "+payload.customer_name+"! Booking ref: "+ref+". Opening WhatsApp to send your request…<br><br><a class='btn' href='"+wa+"' target='_blank' rel='noopener'>Send on WhatsApp</a>";
-window.open(wa,"_blank");$("form").reset();_bk=null}
 function payDeposit(ref){if(done)return;
-ok.textContent="Booking saved (ref: "+ref+"). Taking you to secure payment for your 35% deposit…";
+ok.textContent="Booking saved (ref: "+ref+"). Taking you to secure payment for your deposit…";
 sbPost(CHECKOUT_API,{booking_ref:ref,origin:location.origin}).then(function(j){
-if(j&&j.ok&&j.url){done=true;try{sessionStorage.setItem("ifx_wa",waMsg(ref,"%0ADeposit paid online: £"+Number(j.deposit_amount).toFixed(2)))}catch(_e){}
-ok.innerHTML="Booking saved (ref: "+ref+"). Redirecting to secure payment for your 35% deposit of £"+Number(j.deposit_amount).toFixed(2)+"…";
+if(j&&j.ok&&j.url){done=true;var dep=Number(j.deposit_amount),extra="%0ADeposit paid online: £"+dep.toFixed(2);
+if(payload.estimated_price>0)extra+="%0ARemaining balance in store: £"+(payload.estimated_price-dep).toFixed(2);
+try{sessionStorage.setItem("ifx_wa",waMsg(ref,extra))}catch(_e){}
+ok.innerHTML="Booking saved (ref: "+ref+"). Redirecting to secure payment for your deposit of £"+dep.toFixed(2)+"…";
 location.href=j.url}
-else finish(ref)}).catch(function(){finish(ref)})}
-function localRef(){return "IF-"+Math.random().toString(36).slice(2,7).toUpperCase()}
-var to=setTimeout(function(){finish(localRef())},6000);
+else payError(ref)}).catch(function(){payError(ref)})}
+function payError(ref){ok.innerHTML="We couldn't start the payment for booking "+ref+". Your booking is not confirmed yet — please try again.<br><br><button class='btn' id='retryPay' type='button'>Try payment again</button>";
+$("retryPay").onclick=function(){payDeposit(ref)}}
+var to=setTimeout(function(){ok.textContent="This is taking longer than usual. Please check your connection and try again."},15000);
 sbPost(BOOKING_API,payload).then(function(j){clearTimeout(to);
-if(j&&j.ok&&j.booking_ref){if(payload.estimated_price>0)payDeposit(j.booking_ref);else finish(j.booking_ref)}
-else finish(localRef())}).catch(function(){clearTimeout(to);finish(localRef())})});
+if(j&&j.ok&&j.booking_ref)payDeposit(j.booking_ref);
+else ok.textContent="We couldn't save your booking. Please check your details and try again."}).catch(function(){clearTimeout(to);
+ok.textContent="We couldn't save your booking. Please check your connection and try again."})});
 (function(){var q=new URLSearchParams(location.search);var ok=$("ok");if(!ok)return;
 function show(html){ok.style.display="block";ok.innerHTML=html;var b=$("book");if(b)b.scrollIntoView()}
 function waBtn(){var m=null;try{m=sessionStorage.getItem("ifx_wa")}catch(_e){}
@@ -276,14 +276,21 @@ return "<br><br><a class='btn' href='https://wa.me/447728736757"+(m?"?text="+m:"
 if(q.get("paid")==="1"&&q.get("session_id")){
 show("Checking your payment…");
 sbPost(VERIFY_API,{session_id:q.get("session_id")}).then(function(j){
-if(j&&j.ok&&j.paid)show("✅ Deposit paid — booking confirmed! Ref: "+(j.booking_ref||q.get("ref")||"")+". The remaining 65% is payable in store after your repair."+waBtn());
+if(j&&j.ok&&j.paid){var amt=j.amount_paid!=null?" of £"+Number(j.amount_paid).toFixed(2):"",bal=j.balance_due!=null&&Number(j.balance_due)>0?" Remaining balance in store: £"+Number(j.balance_due).toFixed(2)+".":"";
+show("✅ Deposit paid"+amt+" — booking confirmed! Ref: "+(j.booking_ref||q.get("ref")||"")+"."+bal+" Please tap below to send your booking details to us on WhatsApp."+waBtn())}
 else show("We couldn't confirm your payment yet. If you paid, please message us on WhatsApp with your booking ref: "+(q.get("ref")||"")+waBtn());
 history.replaceState(null,"",location.pathname+"#book")}).catch(function(){
 show("We couldn't confirm your payment yet. Please message us on WhatsApp with your booking ref: "+(q.get("ref")||"")+waBtn());
 history.replaceState(null,"",location.pathname+"#book")})}
-else if(q.get("cancelled")==="1"){
-show("Payment cancelled. Your booking request (ref: "+(q.get("ref")||"")+") is saved — confirm on WhatsApp or pay the deposit in store."+waBtn());
-history.replaceState(null,"",location.pathname+"#book")}})();
+else if(q.get("cancelled")==="1"){var cref=q.get("ref")||"";
+show("Payment not completed — your booking"+(cref?" (ref: "+cref+")":"")+" is <b>not confirmed yet</b>. Please complete the deposit payment to confirm your booking.<br><br><button class='btn' id='payNow' type='button'>Pay deposit now</button>");
+history.replaceState(null,"",location.pathname+"#book");
+$("payNow").onclick=function(){if(!cref){location.hash="book";return}
+show("Taking you to secure payment…");
+sbPost(CHECKOUT_API,{booking_ref:cref,origin:location.origin}).then(function(j){
+if(j&&j.ok&&j.url)location.href=j.url;
+else show("We couldn't start the payment. Please try booking again.")}).catch(function(){
+show("We couldn't start the payment. Please check your connection and try again.")})}}})();
 $("rform").addEventListener("submit",function(e){e.preventDefault();var ok=$("rok");ok.style.display="block";
 if(!$("rn").value.trim()||!$("rt").value.trim()){ok.textContent="Please add your name and your review.";return}
 var data={name:$("rn").value.trim(),area:$("ra").value.trim()||"Bath",rating:$("rr").value,repair:$("rs").value.trim(),review:$("rt").value.trim()};
