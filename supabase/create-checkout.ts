@@ -22,11 +22,10 @@ Deno.serve(async (req) => {
     } catch { /* keep default */ }
 
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY") || "";
-    const isProd = base.includes("ifixture.co.uk");
-    if (isProd && !stripeKey.startsWith("sk_live_")) {
-      // Never send real customers to a test-mode checkout.
-      return json({ ok: false, error: "test_mode" });
-    }
+    // NOTE (14 Dec 2026): test-mode guard temporarily removed on owner's
+    // instruction so bookings can be tested with the test key on the live
+    // site (no real traffic yet). Restore before real launch: if prod
+    // origin and key is not sk_live_, return { ok:false, error:"test_mode" }.
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
