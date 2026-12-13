@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"iFixture","description":"AI-powered phone repair in Bath. Same-day screen, battery, charging port, water damage and camera repair.","areaServed":"Bath, England","priceRange":"££","openingHours":"Mo-Sa 10:00-18:00"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"iFixture","description":"AI-powered phone repair in Bath. Same-day screen, battery, charging port, water damage and camera repair.","areaServed":"Bath, England","priceRange":"££","openingHours":"Mo-Su 09:00-21:00"}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#0a0e1f;--bg2:#10162e;--ink:#f2f4ff;--muted:#9aa3c7;--line:#252d52;--a:#7c5cff;--b:#ff6b8b;--c:#38e0c8;--card:#121936;color-scheme:dark;
@@ -86,6 +86,16 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
 .card{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:24px;transition:transform .25s,border-color .25s;transform-style:preserve-3d}
 .card:hover{border-color:var(--a)}
+#cards .card{border:0;cursor:default;position:relative;overflow:hidden;animation:cardIn .7s cubic-bezier(.2,.8,.3,1) both}
+#cards .card:nth-child(2){animation-delay:.08s}#cards .card:nth-child(3){animation-delay:.16s}#cards .card:nth-child(4){animation-delay:.24s}
+#cards .card:nth-child(5){animation-delay:.32s}#cards .card:nth-child(6){animation-delay:.4s}#cards .card:nth-child(7){animation-delay:.48s}#cards .card:nth-child(8){animation-delay:.56s}
+#cards .card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 50%,transparent 70%);transform:translateX(-120%);animation:sheen 4.5s ease-in-out infinite;pointer-events:none}
+#cards .card:nth-child(2n)::after{animation-delay:1.2s}#cards .card:nth-child(3n)::after{animation-delay:2.4s}
+#cards .card .ic{animation:floaty 3.5s ease-in-out infinite}
+#cards .card:nth-child(2n) .ic{animation-delay:.6s}#cards .card:nth-child(3n) .ic{animation-delay:1.2s}
+@keyframes cardIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes sheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .card .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,var(--a),var(--b));margin-bottom:14px}
 .card p{color:var(--muted);margin:6px 0 10px;font-size:15px}.card b{color:var(--c)}
 .tl{position:relative;padding-left:34px;max-width:640px}
@@ -188,7 +198,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 </div></div></section>
 
 <section id="contact"><div class="wrap">
-<h2 class="reveal">Visit or <span class="grad">contact us</span></h2><p class="sub reveal">Mon–Sat 10:00–18:00, Bath and nearby areas.</p>
+<h2 class="reveal">Visit or <span class="grad">contact us</span></h2><p class="sub reveal">Open 7 days, 9:00 AM–9:00 PM, Bath and nearby areas.</p>
 <div class="cards">
 <div class="card reveal"><h3>📍 Address</h3><p>Usama Abid&rsquo;s Location<br>1 Wellsway, Bear Flat, Bath BA2 4QL, England<br><a href="https://maps.apple/p/KW0.DQ52M5wN_N" target="_blank" rel="noopener">View on Apple Maps &rarr;</a></p></div>
 <div class="card reveal"><h3>📞 Phone / WhatsApp</h3><p><a href="tel:+447728736757">07728 736757</a><br><a href="https://wa.me/447728736757" target="_blank" rel="noopener">Chat on WhatsApp →</a></p></div>
@@ -201,14 +211,14 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 <div class="row"><div><label for="n">Full name</label><input id="n" autocomplete="name"></div><div><label for="p">Phone</label><input id="p" type="tel" placeholder="07xxx xxxxxx"></div></div>
 <div class="row"><div><label for="e">Email</label><input id="e" type="email"></div><div><label for="pc">Postcode</label><input id="pc" placeholder="E1 6AN"></div></div>
 <label for="d">Phone and repair</label><input id="d" placeholder="Filled in by the AI diagnosis">
-<div class="row"><div><label for="dt">Preferred date</label><input id="dt" type="date"></div><div><label for="tm">Preferred time</label><select id="tm"><option>Morning (10:00–12:00)</option><option>Afternoon (12:00–15:00)</option><option>Late afternoon (15:00–18:00)</option></select></div></div>
+<div class="row"><div><label for="dt">Preferred date</label><input id="dt" type="date"></div><div><label for="tm">Preferred time</label><select id="tm"><option>Morning (9:00 AM–12:00 PM)</option><option>Afternoon (12:00–3:00 PM)</option><option>Late afternoon (3:00–6:00 PM)</option><option>Evening (6:00–9:00 PM)</option></select></div></div>
 <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted);margin:14px 0 0"><input type="checkbox" id="wc" checked style="width:auto;margin-top:2px">Send my booking confirmation on WhatsApp</label>
 <p style="margin:14px 0 0;font-size:14px;color:var(--muted)">A deposit is taken online to confirm your booking — 35% of the estimated price, or £20 if there is no estimate. The remaining balance is paid in store after your repair. Your booking is confirmed once the deposit is paid.</p>
 <p style="margin:16px 0 0"><button class="btn" type="submit" id="sendBtn">Send repair request</button></p>
 <div class="ok" id="ok" role="status"></div>
 </form><p style="color:var(--muted);font-size:14px;margin-top:14px">Note: your booking is confirmed once the deposit is paid. WhatsApp then opens automatically so you can send us your booking details (07728 736757) and we will confirm your slot.</p></div></section>
 </main>
-<footer><div class="wrap">iFixture · Mon–Sat 10:00–18:00 · Bath, UK · Phone / WhatsApp: <a href="tel:+447728736757">07728 736757</a> · Email: <a href="mailto:ifixture.co.uk@gmail.com">ifixture.co.uk@gmail.com</a> · <a href="https://maps.apple/p/KW0.DQ52M5wN_N" target="_blank" rel="noopener">Usama Abid&rsquo;s Location, Bath</a></div></footer>
+<footer><div class="wrap">iFixture · Open 7 days · 9:00 AM–9:00 PM · Bath, UK · Phone / WhatsApp: <a href="tel:+447728736757">07728 736757</a> · Email: <a href="mailto:ifixture.co.uk@gmail.com">ifixture.co.uk@gmail.com</a> · <a href="https://maps.apple/p/KW0.DQ52M5wN_N" target="_blank" rel="noopener">Usama Abid&rsquo;s Location, Bath</a></div></footer>
 
 <script>
 var $=function(i){return document.getElementById(i)};
@@ -222,8 +232,7 @@ function obs(){document.querySelectorAll(".reveal").forEach(function(e){io.obser
 /* OWNER PRICES — see OWNER_GUIDE.md. Paste a published Google Sheet CSV link below and the site loads prices/services from the sheet (updates show on the next page load, no deploy needed). Leave empty to use the built-in list. */
 var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/1R_DOlBEdxZpt56EhukBRgLlGJ9non3_B7qtWF-R8tyY/export?format=csv&gid=0";
 var S=[["📱","Screen replacement","Cracked or dead display, touch issues.",99],["🔋","Battery replacement","Drains fast or shuts down.",59],["🔌","Charging port","Loose or not charging.",65],["💧","Water damage","Clean, test and recover data.",79],["📷","Camera repair","Blurry, cracked or black camera.",69],["🔊","Speaker and mic","No sound on calls.",55],["🪞","Back glass replacement","Cracked or shattered back glass.",85]];
-function renderServices(){$("cards").innerHTML=S.map(function(s){return '<div class="card reveal in"><div class="ic">'+s[0]+"</div><h3>"+s[1]+"</h3><p>"+s[2]+"</p><b>From £"+s[3]+"</b></div>"}).join("");
-document.querySelectorAll(".card").forEach(function(c){c.addEventListener("mousemove",function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform="perspective(700px) rotateY("+x*10+"deg) rotateX("+-y*10+"deg) translateY(-4px)"});c.addEventListener("mouseleave",function(){c.style.transform=""})});}
+function renderServices(){$("cards").innerHTML=S.map(function(s){return '<div class="card reveal in"><div class="ic">'+s[0]+"</div><h3>"+s[1]+"</h3><p>"+s[2]+"</p><b>From £"+s[3]+"</b></div>"}).join("")}
 function loadServices(){if(!SHEET_CSV_URL){renderServices();return}
 fetch(SHEET_CSV_URL).then(function(r){return r.text()}).then(function(csv){var rows=csv.trim().split(/\r?\n/).slice(1).map(function(l){return l.split(",")}).filter(function(c){return c.length>=4&&c[1]&&!isNaN(+c[3])}).map(function(c){return [c[0].trim(),c[1].trim(),c[2].trim(),+c[3]]});if(rows.length){S=rows;renderServices()}}).catch(function(){renderServices()})}
 loadServices();
@@ -235,7 +244,7 @@ function parseCSV(txt){var rows=[],row=[],cur="",q=false;for(var i=0;i<txt.lengt
 function renderReviews(){var tr=$("track");if(!R.length){tr.classList.add("still");tr.innerHTML='<div class="rev norev"><div class="stars">☆☆☆☆☆</div><b>No Review Yet</b><small>Be the first to share your repair experience.</small></div>';return}tr.classList.remove("still");var list=R.concat(R).concat(R).concat(R);var rh=list.map(function(r){var st="★★★★★".slice(0,+r[3]||5)+"☆☆☆☆".slice(0,5-(+r[3]||5));return '<div class="rev"><em>'+st+'</em>“'+esc(r[2])+'”<br><small>'+esc(r[0])+', '+esc(r[1])+'</small></div>'}).join("");tr.innerHTML=rh;tr.style.animationDuration=(Math.max(20,tr.scrollWidth/120))+"s"}
 function loadReviews(){renderReviews();if(!REVIEWS_CSV_URL){return}fetch(REVIEWS_CSV_URL).then(function(r){return r.text()}).then(function(csv){var rows=parseCSV(csv).slice(1).filter(function(c){return c[4]&&c[4].trim()});if(rows.length){R=rows.map(function(c){return [c[0],c[1],c[4],+c[2]||5]});renderReviews()}}).catch(function(){renderReviews()})}
 loadReviews();
-var P=[["Cracked screen",0],["Battery drains fast",1],["Won’t charge",2],["Water damage",3],["Camera issue",4],["Back glass",6]],sel=0;
+var P=[["Screen replacement",0],["Battery replacement",1],["Charging port replacement",2],["Water damage",3],["Camera issue",4],["Back glass",6]],sel=0;
 $("chips").innerHTML=P.map(function(p,i){return '<button type="button" class="chip'+(i?"":" on")+'" data-i="'+i+'">'+p[0]+"</button>"}).join("");
 $("chips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;sel=+b.dataset.i;document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on")});b.classList.add("on")};
 var ADJ={Apple:1.15,Samsung:1.05,Google:1};
