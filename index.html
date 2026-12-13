@@ -221,6 +221,12 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 <footer><div class="wrap">iFixture · Open 7 days · 9:00 AM–9:00 PM · Bath, UK · Phone / WhatsApp: <a href="tel:+447728736757">07728 736757</a> · Email: <a href="mailto:ifixture.co.uk@gmail.com">ifixture.co.uk@gmail.com</a> · <a href="https://maps.apple/p/KW0.DQ52M5wN_N" target="_blank" rel="noopener">Usama Abid&rsquo;s Location, Bath</a></div></footer>
 
 <script>
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+(function(){var q=new URLSearchParams(location.search);
+if(!q.get("paid")&&!q.get("cancelled")){
+if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+window.scrollTo(0,0);
+window.addEventListener("load",function(){window.scrollTo(0,0)})}})();
 var $=function(i){return document.getElementById(i)};
 "Broken phone? Our AI finds the fix in seconds.".split(" ").forEach(function(w,i){});
 var h=$("h1");h.innerHTML=h.textContent.split(" ").map(function(w,i){return '<span class="w" style="animation-delay:'+(i*.09)+'s">'+w+"</span>"}).join(" ");
@@ -297,12 +303,12 @@ var waUrl="https://wa.me/447728736757?text="+(m||("Hi iFixture, I just paid my d
 show("✅ Deposit paid"+amt+" — booking confirmed! Ref: "+ref+"."+bal+" Opening WhatsApp so you can send us your booking details…<br><br><a class='btn' href='"+waUrl+"' target='_blank' rel='noopener'>Confirm on WhatsApp</a>");
 setTimeout(function(){location.href=waUrl},1500)}
 else show("We couldn't confirm your payment yet. If you paid, please message us on WhatsApp with your booking ref: "+(q.get("ref")||"")+waBtn());
-history.replaceState(null,"",location.pathname+"#book")}).catch(function(){
+history.replaceState(null,"",location.pathname)}).catch(function(){
 show("We couldn't confirm your payment yet. Please message us on WhatsApp with your booking ref: "+(q.get("ref")||"")+waBtn());
-history.replaceState(null,"",location.pathname+"#book")})}
+history.replaceState(null,"",location.pathname)})}
 else if(q.get("cancelled")==="1"){var cref=q.get("ref")||"";
 show("Payment not completed — your booking"+(cref?" (ref: "+cref+")":"")+" is <b>not confirmed yet</b>. Please complete the deposit payment to confirm your booking.<br><br><button class='btn' id='payNow' type='button'>Pay deposit now</button>");
-history.replaceState(null,"",location.pathname+"#book");
+history.replaceState(null,"",location.pathname);
 $("payNow").onclick=function(){if(!cref){location.hash="book";return}
 var pb=$("payNow");pb.disabled=true;pb.innerHTML="<span class='spin'></span>Processing…";
 sbPost(CHECKOUT_API,{booking_ref:cref,origin:location.origin}).then(function(j){
