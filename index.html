@@ -206,7 +206,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-s
 <p style="margin:14px 0 0;font-size:14px;color:var(--muted)">A deposit is taken online to confirm your booking — 35% of the estimated price, or £20 if there is no estimate. The remaining balance is paid in store after your repair. Your booking is confirmed once the deposit is paid.</p>
 <p style="margin:16px 0 0"><button class="btn" type="submit" id="sendBtn">Send repair request</button></p>
 <div class="ok" id="ok" role="status"></div>
-</form><p style="color:var(--muted);font-size:14px;margin-top:14px">Note: booking requests go straight to our WhatsApp (07728 736757) — send the prefilled message there and we will confirm your slot.</p></div></section>
+</form><p style="color:var(--muted);font-size:14px;margin-top:14px">Note: your booking is confirmed once the deposit is paid. WhatsApp then opens automatically so you can send us your booking details (07728 736757) and we will confirm your slot.</p></div></section>
 </main>
 <footer><div class="wrap">iFixture · Mon–Sat 10:00–18:00 · Bath, UK · Phone / WhatsApp: <a href="tel:+447728736757">07728 736757</a> · Email: <a href="mailto:ifixture.co.uk@gmail.com">ifixture.co.uk@gmail.com</a> · <a href="https://maps.apple/p/KW0.DQ52M5wN_N" target="_blank" rel="noopener">Usama Abid&rsquo;s Location, Bath</a></div></footer>
 
@@ -283,7 +283,10 @@ if(q.get("paid")==="1"&&q.get("session_id")){
 show("Checking your payment…");
 sbPost(VERIFY_API,{session_id:q.get("session_id")}).then(function(j){
 if(j&&j.ok&&j.paid){var amt=j.amount_paid!=null?" of £"+Number(j.amount_paid).toFixed(2):"",bal=j.balance_due!=null&&Number(j.balance_due)>0?" Remaining balance in store: £"+Number(j.balance_due).toFixed(2)+".":"";
-show("✅ Deposit paid"+amt+" — booking confirmed! Ref: "+(j.booking_ref||q.get("ref")||"")+"."+bal+" Please tap below to send your booking details to us on WhatsApp."+waBtn())}
+var ref=j.booking_ref||q.get("ref")||"",m=null;try{m=sessionStorage.getItem("ifx_wa")}catch(_e){}
+var waUrl="https://wa.me/447728736757?text="+(m||("Hi iFixture, I just paid my deposit. Booking ref: "+ref));
+show("✅ Deposit paid"+amt+" — booking confirmed! Ref: "+ref+"."+bal+" Opening WhatsApp so you can send us your booking details…<br><br><a class='btn' href='"+waUrl+"' target='_blank' rel='noopener'>Confirm on WhatsApp</a>");
+setTimeout(function(){location.href=waUrl},1500)}
 else show("We couldn't confirm your payment yet. If you paid, please message us on WhatsApp with your booking ref: "+(q.get("ref")||"")+waBtn());
 history.replaceState(null,"",location.pathname+"#book")}).catch(function(){
 show("We couldn't confirm your payment yet. Please message us on WhatsApp with your booking ref: "+(q.get("ref")||"")+waBtn());
