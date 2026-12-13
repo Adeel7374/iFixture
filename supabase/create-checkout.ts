@@ -5,6 +5,8 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const FIXED_DEPOSIT = 20; // GBP, used when the booking has no estimated price
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -33,11 +35,11 @@ Deno.serve(async (req) => {
     const { data: booking, error } = await supabase
       .from("bookings").select("*").eq("booking_ref", booking_ref).single();
     if (error || !booking) return json({ ok: false, error: "not_found" }, 404);
+    if (booking.deposit_paid) return json({ ok: false, error: "already_paid" });
 
     const price = Number(booking.estimated_price);
-    if (!price || price <= 0) return json({ ok: false, error: "no_price" });
-
-    const deposit = Math.round(price * 0.35 * 100) / 100;
+    const hasPrice = !!price && price > 0;
+    const deposit = hasPrice ? Math.round(price * 0.35 * 100) / 100 : FIXED_DEPOSIT;
     const pence = Math.round(deposit * 100);
     const label = [booking.repair_type, booking.device_model].filter(Boolean).join(" - ");
 
@@ -48,9 +50,19 @@ Deno.serve(async (req) => {
     form.set("line_items[0][quantity]", "1");
     form.set("line_items[0][price_data][currency]", "gbp");
     form.set("line_items[0][price_data][unit_amount]", String(pence));
-    form.set("line_items[0][price_data][product_data][name]", "iFixture repair deposit (35%)" + (label ? " - " + label : ""));
-    form.set("line_items[0][price_data][product_data][description]", "Booking ref " + booking_ref + ". Remaining 65% payable in store after repair.");
+    form.set(
+      "line_items[0][price_data][product_data][name]",
+      "iFixture repair deposit" + (hasPrice ? " (35%)" : "") + (label ? " - " + label : ""),
+    );
+    form.set(
+      "line_items[0][price_data][product_data][description]",
+      "Booking ref " + booking_ref + ". " +
+        (hasPrice
+          ? "Remaining balance of £" + (price - deposit).toFixed(2) + " payable in store after repair."
+          : "This deposit is deducted from your final repair bill in store."),
+    );
     form.set("metadata[booking_ref]", booking_ref);
+    form.set("payment_intent_data[metadata][booking_ref]", booking_ref);
     if (booking.email) form.set("customer_email", booking.email);
 
     const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
